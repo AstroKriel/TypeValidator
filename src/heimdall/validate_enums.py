@@ -1,0 +1,225 @@
+## { MODULE
+
+##
+## === DEPENDENCIES
+##
+
+## stdlib
+import types
+
+from collections.abc import Iterable
+from enum import Enum
+from typing import (
+    TypeAlias,
+    cast,
+    get_args,
+)
+
+## local
+from heimdall import validate_types
+
+##
+## === TYPE ALIASES
+##
+
+EnumType: TypeAlias = type[Enum]
+EnumTypesLike: TypeAlias = EnumType | tuple[EnumType, ...] | list[EnumType]
+EnumMemberLike: TypeAlias = Enum | str
+
+##
+## === INTERNAL HELPERS
+##
+
+
+def _normalise_string(
+    string: str,
+) -> str:
+    return string.strip().lower()
+
+
+def _find_match_in_enum(
+    *,
+    member_key: str,
+    enum_type: EnumType,
+) -> Enum | None:
+    for member in enum_type:
+        if member_key == _normalise_string(member.name):
+            return member
+        elif member_key == _normalise_string(str(member.value)):
+            return member
+    return None
+
+
+def _find_unique_match(
+    *,
+    member_key: str,
+    valid_enums: tuple[EnumType, ...],
+) -> Enum | None:
+    matched_member = None
+    for enum_type in valid_enums:
+        candidate_member = _find_match_in_enum(
+            member_key=member_key,
+            enum_type=enum_type,
+        )
+        if candidate_member is None:
+            continue
+        if (matched_member is not None) and (candidate_member is not matched_member):
+            raise ValueError("ambiguous Enum member.")
+        matched_member = candidate_member
+    return matched_member
+
+
+def _describe_members(
+    members: Iterable[Enum],
+) -> str:
+    """Return the names of `members` for an error message, sorted and without repeats."""
+    member_names = sorted({member.name for member in members})
+    return ", ".join(f"`{member_name}`" for member_name in member_names)
+
+
+##
+## === ENUM TYPES
+##
+
+
+def as_enum_type_tuple(
+    type_hint: type[Enum] | types.UnionType,
+) -> tuple[type[Enum], ...]:
+    """Return an Enum class, or a union of them, as a tuple of Enum classes."""
+    enum_types = get_args(type_hint) or (type_hint, )
+    for enum_type in enum_types:
+        is_enum_type = isinstance(enum_type, type) and issubclass(enum_type, Enum)
+        if not is_enum_type:
+            raise TypeError(f"`type_hint` must be an Enum type, or a union of them; got `{type_hint}`.")
+    return cast(tuple[type[Enum], ...], enum_types)
+
+
+def ensure_nonempty_sequence_of_enum_types(
+    *,
+    param: tuple[EnumType, ...] | list[EnumType],
+    param_name: str = "<param>",
+) -> None:
+    """Ensure `param` is a tuple or list with at least one element, all of them Enum types."""
+    validate_types.ensure_sequence(
+        param=param,
+        param_name=param_name,
+        valid_elem_types=type,
+    )
+    if not param:
+        raise ValueError(f"`{param_name}` must be non-empty.")
+    if not all(issubclass(enum_type, Enum) for enum_type in param):
+        raise TypeError(f"`{param_name}` must hold only Enum types.")
+
+
+##
+## === ENUM MEMBERS
+##
+
+
+def resolve_member(
+    *,
+    member: EnumMemberLike,
+    valid_enums: EnumTypesLike,
+) -> Enum:
+    """
+    Return `member` as an Enum member from one of `valid_enums`.
+
+    A string is matched against the name and the value of each member, ignoring case and outer spaces.
+    """
+    valid_enums = validate_types.as_tuple(
+        param=valid_enums,
+        param_name="valid_enums",
+    )
+    ensure_nonempty_sequence_of_enum_types(
+        param=valid_enums,
+        param_name="valid_enums",
+    )
+    if isinstance(member, valid_enums):
+        return member
+    if isinstance(member, Enum):
+        enum_names = ", ".join(f"`{enum_type.__name__}`" for enum_type in valid_enums)
+        raise ValueError(f"enum member must belong to one of {enum_names}; got `{member}`.")
+    validate_types.ensure_string(
+        param=member,
+        param_name="member",
+    )
+    matched_member = _find_unique_match(
+        member_key=_normalise_string(member),
+        valid_enums=valid_enums,
+    )
+    if matched_member is None:
+        valid_members = [valid_member for enum_type in valid_enums for valid_member in enum_type]
+        raise ValueError(f"enum member must be one of {_describe_members(valid_members)}; got `{member}`.")
+    return matched_member
+
+
+def as_valid_member(
+    *,
+    member: EnumMemberLike,
+    valid_enums: EnumTypesLike,
+    param_name: str = "<param>",
+) -> Enum:
+    """Return `member` as an Enum member from one of `valid_enums`; a failure names `param_name`."""
+    try:
+        return resolve_member(
+            member=member,
+            valid_enums=valid_enums,
+        )
+    except (TypeError, ValueError) as error:
+        raise type(error)(f"`{param_name}` is invalid.") from error
+
+
+def ensure_valid_member(
+    *,
+    member: EnumMemberLike,
+    valid_enums: EnumTypesLike,
+    param_name: str = "<param>",
+) -> None:
+    """Ensure `member` is, or names, an Enum member from one of `valid_enums`."""
+    as_valid_member(
+        member=member,
+        valid_enums=valid_enums,
+        param_name=param_name,
+    )
+
+
+def as_member_in(
+    *,
+    member: EnumMemberLike,
+    valid_members: tuple[Enum, ...] | list[Enum],
+    param_name: str = "<param>",
+) -> Enum:
+    """Return `member` as an Enum member, which must be one of `valid_members`."""
+    validate_types.ensure_sequence(
+        param=valid_members,
+        param_name="valid_members",
+        valid_elem_types=Enum,
+    )
+    if not valid_members:
+        raise ValueError("`valid_members` must be non-empty.")
+    resolved_member = resolve_member(
+        member=member,
+        valid_enums=tuple({type(valid_member) for valid_member in valid_members}),
+    )
+    if resolved_member not in valid_members:
+        raise ValueError(
+            f"`{param_name}` must be one of {_describe_members(valid_members)}; got `{resolved_member.name}`.",
+        )
+    return resolved_member
+
+
+def ensure_member_in(
+    *,
+    member: EnumMemberLike,
+    valid_members: tuple[Enum, ...] | list[Enum],
+    param_name: str = "<param>",
+) -> None:
+    """Ensure `member` is, or names, one of `valid_members`."""
+    as_member_in(
+        member=member,
+        valid_members=valid_members,
+        param_name=param_name,
+    )
+
+
+## } MODULE
