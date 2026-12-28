@@ -16,6 +16,36 @@ from numpy.typing import NDArray
 from heimdall import validate_types
 
 ##
+## === INTERNAL HELPERS
+##
+
+
+def _describe_first_failure(
+    *,
+    array: NDArray[Any],
+    is_failing: NDArray[numpy.bool_],
+) -> str:
+    """Return how many elements of `array` fail, and the first of them, for an error message."""
+    num_failing = numpy.count_nonzero(is_failing)
+    first_index = tuple(int(index) for index in numpy.unravel_index(is_failing.argmax(), array.shape))
+    return f"found {num_failing} of {array.size}, first {array[first_index]} at index {first_index}"
+
+
+def _ensure_no_nans(
+    *,
+    array: NDArray[Any],
+    param_name: str,
+) -> None:
+    is_nan = numpy.isnan(array)
+    if is_nan.any():
+        nan_description = _describe_first_failure(
+            array=array,
+            is_failing=is_nan,
+        )
+        raise ValueError(f"`{param_name}` must not hold NaN; {nan_description}.")
+
+
+##
 ## === ARRAY CHECKS
 ##
 
@@ -57,8 +87,13 @@ def ensure_finite_array(
         array=array,
         param_name=param_name,
     )
-    if not numpy.isfinite(array).all():
-        raise ValueError(f"`{param_name}` must be finite; it holds NaN or infinite values.")
+    is_finite = numpy.isfinite(array)
+    if not is_finite.all():
+        failure_description = _describe_first_failure(
+            array=array,
+            is_failing=~is_finite,
+        )
+        raise ValueError(f"`{param_name}` must not hold NaN or infinite values; {failure_description}.")
 
 
 def ensure_nonnegative_array(
@@ -73,7 +108,15 @@ def ensure_nonnegative_array(
     )
     is_nonnegative = (array >= 0)
     if not is_nonnegative.all():
-        raise ValueError(f"`{param_name}` must be non-negative; got a minimum of {array.min()}.")
+        _ensure_no_nans(
+            array=array,
+            param_name=param_name,
+        )
+        failure_description = _describe_first_failure(
+            array=array,
+            is_failing=~is_nonnegative,
+        )
+        raise ValueError(f"`{param_name}` must not hold negative values; {failure_description}.")
 
 
 def ensure_in_bounds_array(
@@ -90,6 +133,10 @@ def ensure_in_bounds_array(
     )
     is_in_bounds = (array >= min_value) & (array <= max_value)
     if not is_in_bounds.all():
+        _ensure_no_nans(
+            array=array,
+            param_name=param_name,
+        )
         raise ValueError(
             f"`{param_name}` must lie in [{min_value}, {max_value}];"
             f" got a range of [{array.min()}, {array.max()}].",
@@ -109,6 +156,10 @@ def ensure_strictly_increasing_array(
     ## compares neighbours, since a difference of unsigned ints wraps around instead of going below zero
     is_increasing = (array[1:] > array[:-1])
     if not is_increasing.all():
+        _ensure_no_nans(
+            array=array,
+            param_name=param_name,
+        )
         failing_index = int(is_increasing.argmin())
         raise ValueError(
             f"`{param_name}` must strictly increase;"

@@ -18,6 +18,43 @@ from heimdall import validate_arrays
 ##
 
 
+class TestErrors(unittest.TestCase):
+
+    def test_nan_is_reported_as_nan(
+        self,
+    ) -> None:
+        array = numpy.array([0.0, numpy.nan, 1.0])
+        checks = {
+            "nonnegative": lambda: validate_arrays.ensure_nonnegative_array(array),
+            "in_bounds": lambda: validate_arrays.ensure_in_bounds_array(
+                array,
+                min_value=0.0,
+                max_value=1.0,
+            ),
+            "strictly_increasing": lambda: validate_arrays.ensure_strictly_increasing_array(array),
+        }
+        for check_name, run_check in checks.items():
+            with self.subTest(check_name=check_name):
+                with self.assertRaisesRegex(ValueError, "NaN; found 1 of 3"):
+                    run_check()
+
+    def test_says_how_many_values_fail_and_where(
+        self,
+    ) -> None:
+        array = numpy.zeros((2, 3))
+        array[1, 0] = numpy.inf
+        array[1, 2] = numpy.nan
+        with self.assertRaises(ValueError) as assert_context:
+            validate_arrays.ensure_finite_array(
+                array,
+                param_name="density",
+            )
+        message = str(assert_context.exception)
+        self.assertIn("`density`", message)
+        self.assertIn("2 of 6", message)
+        self.assertIn("inf at index (1, 0)", message)
+
+
 class TestEnsureNonnegativeArray(unittest.TestCase):
 
     def test_accepts_zeros_and_positives(
