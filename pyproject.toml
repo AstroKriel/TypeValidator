@@ -1,0 +1,50 @@
+[project]
+name = "heimdall"
+version = "0.1.0"
+description = "heimdall: checks that raise when a value is not what a function or class needs"
+readme = "README.md"
+authors = [{ name = "Neco Kriel", email = "necokriel@gmail.com" }]
+requires-python = ">=3.11"
+dependencies = []
+
+## only needed for `validate_arrays`; every other module works without it
+[project.optional-dependencies]
+arrays = ["numpy>=2.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+sources = ["src"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/heimdall"]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.0",
+    "numpy>=2.2",
+    "pytest>=9.0.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["utests"]
+
+[tool.basedpyright]
+include = ["src", "utests"]
+extraPaths = ["src"]
+pythonVersion = "3.11"
+
+## --- rules to enforce
+reportMissingImports = true
+
+## --- rules to suppress
+reportExplicitAny = "none"  # checks take arrays and containers of any element type
+reportAny = "none"  # cascade of the above
+reportImportCycles = "none"  # `validate_types/__init__.py` re-exports the modules that it is built from
+reportImplicitStringConcatenation = "none"  # valid style for long error messages
+reportUnusedCallResult = "none"  # some tests build an object only to see it raise
+reportUnnecessaryIsInstance = "none"  # checks guard values at runtime beyond what annotations enforce
+reportUnreachable = "none"  # paired with the above: code after such a guard appears unreachable
