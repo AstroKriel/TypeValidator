@@ -56,12 +56,21 @@ def _find_matches(
     return matched_members
 
 
+def _describe_member(
+    member: Enum,
+) -> str:
+    """Return the value of `member` if it is a string, since that is what a user types, and otherwise its name."""
+    if isinstance(member.value, str):
+        return f"`{member.value}`"
+    else:
+        return f"`{member.name}`"
+
+
 def _describe_members(
     members: Iterable[Enum],
 ) -> str:
-    """Return the names of `members` for an error message, sorted and without repeats."""
-    member_names = sorted({member.name for member in members})
-    return ", ".join(f"`{member_name}`" for member_name in member_names)
+    """Return a description of each of `members` for an error message, sorted and without repeats."""
+    return ", ".join(sorted({_describe_member(member) for member in members}))
 
 
 ##
@@ -196,7 +205,7 @@ def as_member_in(
     )
     if resolved_member not in valid_members:
         raise ValueError(
-            f"`{param_name}` must be one of {_describe_members(valid_members)}; got `{resolved_member.name}`.",
+            f"`{param_name}` must be one of {_describe_members(valid_members)}; got {_describe_member(resolved_member)}.",
         )
     return resolved_member
 
