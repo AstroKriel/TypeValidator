@@ -158,7 +158,7 @@ def as_valid_member(
             valid_enums=valid_enums,
         )
     except (TypeError, ValueError) as error:
-        raise type(error)(f"`{param_name}` is invalid.") from error
+        raise type(error)(f"`{param_name}` is invalid: {error}") from error
 
 
 def ensure_valid_member(
@@ -189,9 +189,10 @@ def as_member_in(
     )
     if not valid_members:
         raise ValueError("`valid_members` must be non-empty.")
-    resolved_member = resolve_member(
+    resolved_member = as_valid_member(
         member=member,
         valid_enums=tuple({type(valid_member) for valid_member in valid_members}),
+        param_name=param_name,
     )
     if resolved_member not in valid_members:
         raise ValueError(

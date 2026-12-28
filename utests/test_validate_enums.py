@@ -325,6 +325,28 @@ class TestEnsureMemberIn(unittest.TestCase):
             )
 
 
+class TestErrors(unittest.TestCase):
+
+    def test_name_the_param_and_the_valid_members(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError) as assert_context:
+            validate_enums.ensure_valid_member(
+                member="middle",
+                valid_enums=Sides,
+                param_name="side",
+            )
+        self.assertIn("`side`", str(assert_context.exception))
+        self.assertIn("`Left`, `Right`", str(assert_context.exception))
+        with self.assertRaises(ValueError) as assert_context:
+            validate_enums.ensure_member_in(
+                member="middle",
+                valid_members=(Sides.Left, ),
+                param_name="side",
+            )
+        self.assertIn("`side`", str(assert_context.exception))
+
+
 ##
 ## === ENTRY POINT
 ##
