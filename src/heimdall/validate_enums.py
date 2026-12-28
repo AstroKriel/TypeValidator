@@ -37,36 +37,23 @@ def _normalise_string(
     return string.strip().lower()
 
 
-def _find_match_in_enum(
-    *,
-    member_key: str,
-    enum_type: EnumType,
-) -> Enum | None:
-    for member in enum_type:
-        if member_key == _normalise_string(member.name):
-            return member
-        elif member_key == _normalise_string(str(member.value)):
-            return member
-    return None
-
-
-def _find_unique_match(
+def _find_matches(
     *,
     member_key: str,
     valid_enums: tuple[EnumType, ...],
-) -> Enum | None:
-    matched_member = None
-    for enum_type in valid_enums:
-        candidate_member = _find_match_in_enum(
-            member_key=member_key,
-            enum_type=enum_type,
-        )
-        if candidate_member is None:
-            continue
-        if (matched_member is not None) and (candidate_member is not matched_member):
-            raise ValueError("ambiguous Enum member.")
-        matched_member = candidate_member
-    return matched_member
+) -> list[Enum]:
+    """Return every member whose name or value is `member_key`."""
+    matched_members: list[Enum] = []
+    ## a type that is given twice is searched once
+    for enum_type in dict.fromkeys(valid_enums):
+        for member in enum_type:
+            member_keys = (
+                _normalise_string(member.name),
+                _normalise_string(str(member.value)),
+            )
+            if member_key in member_keys:
+                matched_members.append(member)
+    return matched_members
 
 
 def _describe_members(
@@ -124,7 +111,8 @@ def resolve_member(
     """
     Return `member` as an Enum member from one of `valid_enums`.
 
-    A string is matched against the name and the value of each member, ignoring case and outer spaces.
+    A string is matched against the name and the value of each member, ignoring case and outer spaces;
+    one that matches several members raises.
     """
     valid_enums = validate_types.as_tuple(
         param=valid_enums,
@@ -143,14 +131,18 @@ def resolve_member(
         param=member,
         param_name="member",
     )
-    matched_member = _find_unique_match(
+    matched_members = _find_matches(
         member_key=_normalise_string(member),
         valid_enums=valid_enums,
     )
-    if matched_member is None:
+    num_matches = len(matched_members)
+    if num_matches == 0:
         valid_members = [valid_member for enum_type in valid_enums for valid_member in enum_type]
         raise ValueError(f"enum member must be one of {_describe_members(valid_members)}; got `{member}`.")
-    return matched_member
+    if num_matches > 1:
+        matched_members_text = ", ".join(f"`{matched_member}`" for matched_member in matched_members)
+        raise ValueError(f"enum member `{member}` is ambiguous; it matches {matched_members_text}.")
+    return matched_members[0]
 
 
 def as_valid_member(

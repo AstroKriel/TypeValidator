@@ -235,6 +235,20 @@ class TestResolveMember(unittest.TestCase):
                 valid_enums=(A, B),
             )
 
+    def test_rejects_a_name_that_is_also_the_value_of_another_member(
+        self,
+    ) -> None:
+
+        class Swapped(Enum):
+            A = "b"
+            B = "a"
+
+        with self.assertRaises(ValueError):
+            validate_enums.resolve_member(
+                member="b",
+                valid_enums=Swapped,
+            )
+
 
 class TestEnsureValidMember(unittest.TestCase):
 
