@@ -26,7 +26,7 @@ def _describe_first_failure(
     is_failing: NDArray[numpy.bool_],
 ) -> str:
     """Return how many elements of `array` fail, and the first of them, for an error message."""
-    num_failing = numpy.count_nonzero(is_failing)
+    num_failing = int(is_failing.sum())
     first_index = tuple(int(index) for index in numpy.unravel_index(is_failing.argmax(), array.shape))
     return f"found {num_failing} of {array.size}, first {array[first_index]} at index {first_index}"
 
@@ -257,12 +257,23 @@ def as_1d_float64_array(
     param_name: str = "<array_like>",
     check_finite: bool = True,
 ) -> NDArray[Any]:
-    """Convert `array_like` to a 1D ndarray[float64]."""
+    """
+    Return ints or floats as a 1D float64 array; an array that is one already is returned itself, not copied.
+
+    Raises if numpy reads the values as any other dtype, since it would turn `None` into NaN without an error.
+    """
     validate_types.ensure_not_none(
         param=array_like,
         param_name=param_name,
     )
-    array = numpy.asarray(array_like, numpy.float64)
+    array = numpy.asarray(array_like)
+    is_real_number = array.dtype.kind in "iuf"
+    if not is_real_number:
+        raise TypeError(f"`{param_name}` must hold only ints or floats; got dtype `{array.dtype}`.")
+    array = array.astype(
+        numpy.float64,
+        copy=False,
+    )
     ensure_nonempty_array(
         array=array,
         param_name=param_name,
