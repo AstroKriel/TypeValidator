@@ -160,8 +160,8 @@ def ensure_tuple_of_ints(
     seq_length: int | None = None,
     allow_none: bool = False,
 ) -> None:
-    """Ensure `param` is a tuple of ints."""
-    validate_sequences.ensure_sequence(
+    """Ensure `param` is a tuple of ints; booleans do not pass."""
+    validate_sequences.ensure_sequence_of_numbers(
         param=param,
         param_name=param_name,
         allow_none=allow_none,
