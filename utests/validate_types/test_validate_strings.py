@@ -47,6 +47,17 @@ class TestStrings(unittest.TestCase):
         with self.assertRaises(TypeError):
             validate_types.ensure_string(None)
 
+    def test_nonblank_rejects_text_without_visible_characters(
+        self,
+    ) -> None:
+        validate_types.ensure_nonblank_string(" g cm^-3 ")
+        for blank_text in ("", " ", "\t\n"):
+            with self.subTest(blank_text=blank_text):
+                with self.assertRaises(ValueError):
+                    validate_types.ensure_nonblank_string(blank_text)
+        with self.assertRaises(TypeError):
+            validate_types.ensure_nonblank_string(1)
+
 
 ##
 ## === ENTRY POINT
