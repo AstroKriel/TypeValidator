@@ -1,4 +1,4 @@
-# TypeValidation (`heimdall`; watchman of the gods)
+# TypeValidator (`heimdall`; watchman of the gods)
 
 A bad value that gets past the start of a function fails somewhere else later, or gives a result that looks valid and is not. `heimdall` is a library of checks that stop at the first bad value, with an error that names the parameter, what it must be, and what it got. It covers types, numbers, strings, sequences, dicts, Enums, and numpy arrays, along with two types that many projects share: bounds and tolerances. A check only raises; it never logs, and never repairs a value.
 
@@ -7,8 +7,8 @@ A bad value that gets past the start of a function fails somewhere else later, o
 To work on the package itself:
 
 ```bash
-git clone git@github.com:AstroKriel/TypeValidation.git
-cd TypeValidation
+git clone git@github.com:AstroKriel/TypeValidator.git
+cd TypeValidator
 uv sync
 ```
 
@@ -18,7 +18,7 @@ To use it in another project, name it in that project's `pyproject.toml`, pinned
 dependencies = ["heimdall"]
 
 [tool.uv.sources]
-heimdall = { git = "https://github.com/AstroKriel/TypeValidation.git", rev = "<commit-hash>" }
+heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "<commit-hash>" }
 ```
 
 `validate_arrays` needs numpy, which `heimdall[arrays]` installs. Everything else works without it, and accepts numpy numbers when it is there.
@@ -112,7 +112,7 @@ uv run basedpyright
 ## Project layout
 
 ```text
-TypeValidation/
+TypeValidator/
 ├── src/
 │   └── heimdall/  # one module per kind of value
 │       └── validate_types/  # checks on Python values, imported as one module
