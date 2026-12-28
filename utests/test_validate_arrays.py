@@ -119,6 +119,14 @@ class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
                 array=numpy.array([0.0, numpy.nan, 1.0]),
             )
 
+    def test_rejects_a_decrease_in_unsigned_ints(
+        self,
+    ) -> None:
+        with self.assertRaises(ValueError):
+            validate_arrays.ensure_strictly_increasing_array(
+                array=numpy.array([3, 1], dtype=numpy.uint8),
+            )
+
     def test_rejects_a_non_1d_array(
         self,
     ) -> None:
@@ -127,5 +135,12 @@ class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
                 array=numpy.ones((2, 2)),
             )
 
+
+##
+## === ENTRY POINT
+##
+
+if __name__ == "__main__":
+    unittest.main()
 
 ## } U-TEST

@@ -106,10 +106,14 @@ def ensure_strictly_increasing_array(
         array=array,
         param_name=param_name,
     )
-    steps = numpy.diff(array)
-    step_is_positive = (steps > 0)
-    if not step_is_positive.all():
-        raise ValueError(f"`{param_name}` must strictly increase; got a smallest step of {steps.min()}.")
+    ## compares neighbours, since a difference of unsigned ints wraps around instead of going below zero
+    is_increasing = (array[1:] > array[:-1])
+    if not is_increasing.all():
+        failing_index = int(is_increasing.argmin())
+        raise ValueError(
+            f"`{param_name}` must strictly increase;"
+            f" got {array[failing_index]} then {array[failing_index + 1]} at index {failing_index}.",
+        )
 
 
 def ensure_shape(
