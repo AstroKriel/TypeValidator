@@ -23,6 +23,7 @@ from .validate_sequences import ensure_sequence as ensure_sequence
 from .validate_sequences import ensure_nested_sequence as ensure_nested_sequence
 from .validate_strings import ensure_string as ensure_string
 from .validate_strings import ensure_nonempty_string as ensure_nonempty_string
+from .validate_strings import ensure_nonblank_string as ensure_nonblank_string
 from .validate_strings import ensure_char as ensure_char
 from .validate_tuples import as_tuple as as_tuple
 from .validate_tuples import ensure_flat_tuple as ensure_flat_tuple

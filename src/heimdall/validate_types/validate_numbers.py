@@ -149,10 +149,16 @@ def ensure_in_bounds(
     *,
     min_value: float,
     max_value: float,
+    include_min: bool = True,
+    include_max: bool = True,
     param_name: str = "<param>",
     allow_none: bool = False,
 ) -> None:
-    """Ensure `param` is a finite int or float in `[min_value, max_value]`."""
+    """
+    Ensure `param` is a finite int or float from `min_value` to `max_value`.
+
+    Each bound is allowed itself, unless `include_min` or `include_max` is `False`.
+    """
     if (param is None) and allow_none:
         return
     ensure_finite_scalar(
@@ -161,9 +167,21 @@ def ensure_in_bounds(
     )
     ## as a Python float, since numpy would round the bounds to the precision of `param`
     value = float(cast(float, param))
-    is_in_bounds = min_value <= value <= max_value
-    if not is_in_bounds:
-        raise ValueError(f"`{param_name}` must lie in [{min_value}, {max_value}]; got {param}.")
+    if include_min:
+        is_above_min = value >= min_value
+        opening_bracket = "["
+    else:
+        is_above_min = value > min_value
+        opening_bracket = "("
+    if include_max:
+        is_below_max = value <= max_value
+        closing_bracket = "]"
+    else:
+        is_below_max = value < max_value
+        closing_bracket = ")"
+    if not (is_above_min and is_below_max):
+        allowed_interval = f"{opening_bracket}{min_value}, {max_value}{closing_bracket}"
+        raise ValueError(f"`{param_name}` must lie in {allowed_interval}; got {param}.")
 
 
 ## } MODULE

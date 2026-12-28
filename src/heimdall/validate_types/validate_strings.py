@@ -44,6 +44,21 @@ def ensure_nonempty_string(
         raise ValueError(f"`{param_name}` must be a non-empty string.")
 
 
+def ensure_nonblank_string(
+    param: object,
+    *,
+    param_name: str = "<param>",
+) -> None:
+    """Ensure `param` is a string that holds more than spaces, tabs, and line breaks."""
+    ensure_string(
+        param=param,
+        param_name=param_name,
+    )
+    visible_text = cast(str, param).strip()
+    if visible_text == "":
+        raise ValueError(f"`{param_name}` must not be blank.")
+
+
 def ensure_char(
     param: object,
     *,

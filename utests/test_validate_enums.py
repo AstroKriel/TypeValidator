@@ -337,7 +337,7 @@ class TestErrors(unittest.TestCase):
                 param_name="side",
             )
         self.assertIn("`side`", str(assert_context.exception))
-        self.assertIn("`Left`, `Right`", str(assert_context.exception))
+        self.assertIn("`left`, `right`", str(assert_context.exception))
         with self.assertRaises(ValueError) as assert_context:
             validate_enums.ensure_member_in(
                 member="middle",
@@ -345,6 +345,20 @@ class TestErrors(unittest.TestCase):
                 param_name="side",
             )
         self.assertIn("`side`", str(assert_context.exception))
+
+    def test_name_members_whose_value_is_not_a_string(
+        self,
+    ) -> None:
+
+        class NumPoints(Enum):
+            Few = 10
+            Many = 1000
+
+        with self.assertRaisesRegex(ValueError, "`Few`, `Many`"):
+            validate_enums.ensure_valid_member(
+                member="some",
+                valid_enums=NumPoints,
+            )
 
 
 ##

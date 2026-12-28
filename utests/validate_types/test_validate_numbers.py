@@ -149,6 +149,30 @@ class TestEnsureInBounds(unittest.TestCase):
                 max_value=0.1,
             )
 
+    def test_a_bound_can_be_excluded(
+        self,
+    ) -> None:
+        validate_types.ensure_in_bounds(
+            param=1.0,
+            min_value=0.0,
+            max_value=1.0,
+            include_min=False,
+        )
+        with self.assertRaisesRegex(ValueError, r"\(0\.0, 1\.0\]"):
+            validate_types.ensure_in_bounds(
+                param=0.0,
+                min_value=0.0,
+                max_value=1.0,
+                include_min=False,
+            )
+        with self.assertRaisesRegex(ValueError, r"\[0\.0, 1\.0\)"):
+            validate_types.ensure_in_bounds(
+                param=1.0,
+                min_value=0.0,
+                max_value=1.0,
+                include_max=False,
+            )
+
 
 ##
 ## === ENTRY POINT
