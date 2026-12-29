@@ -144,6 +144,16 @@ def ensure_finite_scalar(
     )
 
 
+def _as_exact_bound(
+    bound: float,
+) -> float:
+    """Return a numpy float as a Python float; numpy would convert an int to a float to compare them."""
+    if isinstance(bound, runtime_types.RuntimeTypes.Numerics.FloatLike):
+        return float(bound)
+    else:
+        return bound
+
+
 def ensure_in_bounds(
     param: object,
     *,
@@ -165,19 +175,27 @@ def ensure_in_bounds(
         param=param,
         param_name=param_name,
     )
-    ## as a Python float, since numpy would round the bounds to the precision of `param`
-    value = float(cast(float, param))
+    if isinstance(param, runtime_types.RuntimeTypes.Numerics.IntLike):
+        ## stays an int, since a float cannot hold every int above 2^53
+        value = int(cast(int, param))
+        lower_bound = _as_exact_bound(min_value)
+        upper_bound = _as_exact_bound(max_value)
+    else:
+        ## as a Python float, since numpy would round the bounds to the precision of `param`
+        value = float(cast(float, param))
+        lower_bound = min_value
+        upper_bound = max_value
     if include_min:
-        is_above_min = value >= min_value
+        is_above_min = value >= lower_bound
         opening_bracket = "["
     else:
-        is_above_min = value > min_value
+        is_above_min = value > lower_bound
         opening_bracket = "("
     if include_max:
-        is_below_max = value <= max_value
+        is_below_max = value <= upper_bound
         closing_bracket = "]"
     else:
-        is_below_max = value < max_value
+        is_below_max = value < upper_bound
         closing_bracket = ")"
     if not (is_above_min and is_below_max):
         allowed_interval = f"{opening_bracket}{min_value}, {max_value}{closing_bracket}"
