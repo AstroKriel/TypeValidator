@@ -149,6 +149,55 @@ class TestEnsureInBounds(unittest.TestCase):
                 max_value=0.1,
             )
 
+    def test_rejects_an_int_too_large_for_a_float(
+        self,
+    ) -> None:
+        for value in (10**400, -(10**400)):
+            for bound_type in (int, float, numpy.float64):
+                with self.subTest(is_positive=value > 0, bound_type=bound_type):
+                    with self.assertRaisesRegex(ValueError, "`port` must lie in"):
+                        validate_types.ensure_in_bounds(
+                            param=value,
+                            min_value=bound_type(1),
+                            max_value=bound_type(65535),
+                            param_name="port",
+                        )
+
+    def test_accepts_an_int_too_large_for_a_float(
+        self,
+    ) -> None:
+        validate_types.ensure_in_bounds(
+            param=10**400,
+            min_value=0,
+            max_value=float("inf"),
+        )
+
+    def test_compares_large_ints_exactly(
+        self,
+    ) -> None:
+        ## 2^53 + 1 becomes 2^53 as a float
+        limit = 2**53
+        for value_type in (int, numpy.int64):
+            for bound_type in (int, float, numpy.float64):
+                with self.subTest(value_type=value_type, bound_type=bound_type):
+                    validate_types.ensure_in_bounds(
+                        param=value_type(limit),
+                        min_value=0,
+                        max_value=bound_type(limit),
+                    )
+                    with self.assertRaises(ValueError):
+                        validate_types.ensure_in_bounds(
+                            param=value_type(limit + 1),
+                            min_value=0,
+                            max_value=bound_type(limit),
+                        )
+                    with self.assertRaises(ValueError):
+                        validate_types.ensure_in_bounds(
+                            param=value_type(-limit - 1),
+                            min_value=bound_type(-limit),
+                            max_value=0,
+                        )
+
     def test_a_bound_can_be_excluded(
         self,
     ) -> None:
