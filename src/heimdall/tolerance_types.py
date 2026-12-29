@@ -6,10 +6,12 @@
 
 ## stdlib
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import cast
 
 ## local
 from heimdall import validate_types
+from heimdall.validate_types import runtime_types
 
 ##
 ## === DATA TYPES
@@ -68,9 +70,28 @@ DEFAULT_TOLERANCE: Tolerance = Tolerance(
 ## values whose spread is within this tolerance count as one value
 DEFAULT_VALUE_TOLERANCE: Tolerance = Tolerance(relative=1e-12)
 
+## every int up to this size is exact as a float
+MAX_EXACT_INT: int = 2**53
+
 ##
 ## === CLOSENESS CHECKS
 ##
+
+
+def _compute_difference(
+    *,
+    param: object,
+    target_value: float,
+) -> float | Fraction:
+    """Compute the distance between two finite numbers; exact when `param` is an int too large for a float."""
+    if isinstance(param, runtime_types.RuntimeTypes.Numerics.IntLike):
+        param_is_large_int = abs(int(cast(int, param))) > MAX_EXACT_INT
+    else:
+        param_is_large_int = False
+    if param_is_large_int:
+        return abs(int(cast(int, param)) - Fraction(float(target_value)))
+    else:
+        return abs(float(cast(float, param)) - target_value)
 
 
 def ensure_close_to(
@@ -94,10 +115,12 @@ def ensure_close_to(
         param=param,
         param_name=param_name,
     )
-    value = float(cast(float, param))
-    difference = abs(value - target_value)
+    difference = _compute_difference(
+        param=param,
+        target_value=target_value,
+    )
     allowed_difference = tolerance.get_allowed_difference(reference_value=target_value)
-    if difference > allowed_difference:
+    if difference > float(allowed_difference):
         raise ValueError(
             f"`{param_name}` must be within {allowed_difference} of {target_value}; got {param}.",
         )

@@ -7,6 +7,9 @@
 ## stdlib
 import unittest
 
+## third-party
+import numpy
+
 ## local
 from heimdall import tolerance_types
 
@@ -119,6 +122,47 @@ class TestEnsureCloseTo(unittest.TestCase):
                 target_value=1.0,
                 tolerance=tolerance_types.Tolerance(),
             )
+
+    def test_rejects_an_int_too_large_for_a_float(
+        self,
+    ) -> None:
+        for value in (10**400, -(10**400)):
+            with self.subTest(is_positive=value > 0):
+                with self.assertRaisesRegex(ValueError, "`total` must be within"):
+                    tolerance_types.ensure_close_to(
+                        param=value,
+                        target_value=1.0,
+                        param_name="total",
+                    )
+
+    def test_compares_large_ints_exactly(
+        self,
+    ) -> None:
+        ## 2^53 + 1 becomes 2^53 as a float
+        target_value = float(2**53)
+        for value_type in (int, numpy.int64):
+            with self.subTest(value_type=value_type):
+                tolerance_types.ensure_close_to(
+                    param=value_type(2**53 + 1),
+                    target_value=target_value,
+                    tolerance=tolerance_types.Tolerance(absolute=1.0),
+                )
+                with self.assertRaises(ValueError):
+                    tolerance_types.ensure_close_to(
+                        param=value_type(2**53 + 1),
+                        target_value=target_value,
+                        tolerance=tolerance_types.Tolerance(),
+                    )
+
+    def test_rounds_the_difference_of_small_ints_as_floats_do(
+        self,
+    ) -> None:
+        ## the exact difference is just above the float 1.9
+        tolerance_types.ensure_close_to(
+            param=2,
+            target_value=0.1,
+            tolerance=tolerance_types.Tolerance(absolute=1.9),
+        )
 
     def test_rejects_non_finite_param(
         self,
