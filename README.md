@@ -102,6 +102,36 @@ def ensure_color(
         )
 ```
 
+### Adding context to an error
+
+A check knows which value is wrong, but not what it was needed for. Code that knows more catches the error, and raises it again with a line of its own on top:
+
+```python
+import numpy
+
+from heimdall import layer_errors, validate_arrays
+
+try:
+    validate_arrays.ensure_finite_array(
+        array=numpy.array([[1.0, 2.0], [numpy.nan, 4.0]]),
+        param_name="density",
+    )
+except ValueError as error:
+    raise ValueError(
+        layer_errors.add_context(
+            context="cannot compute velocity; it is momentum / density.",
+            caused_by=error,
+        ),
+    ) from error
+```
+
+```text
+ValueError: cannot compute velocity; it is momentum / density.
+caused by: `density` must not hold NaN or infinite values; found 1 of 4, first nan at index (1, 0).
+```
+
+Each level above can do the same, and adds one more line.
+
 ## Running the test suite
 
 ```bash
