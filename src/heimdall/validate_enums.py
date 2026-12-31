@@ -200,7 +200,8 @@ def as_member_in(
         raise ValueError("`valid_members` must be non-empty.")
     resolved_member = as_valid_member(
         member=member,
-        valid_enums=tuple({type(valid_member) for valid_member in valid_members}),
+        valid_enums=tuple({type(valid_member)
+                           for valid_member in valid_members}),
         param_name=param_name,
     )
     if resolved_member not in valid_members:

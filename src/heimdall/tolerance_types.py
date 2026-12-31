@@ -85,13 +85,34 @@ def _compute_difference(
 ) -> float | Fraction:
     """Compute the distance between two finite numbers; exact when `param` is an int too large for a float."""
     if isinstance(param, runtime_types.RuntimeTypes.Numerics.IntLike):
-        param_is_large_int = abs(int(cast(int, param))) > MAX_EXACT_INT
+        param_is_large_int = abs(
+            int(
+                cast(
+                    int,
+                    param,
+                ),
+            ),
+        ) > MAX_EXACT_INT
     else:
         param_is_large_int = False
     if param_is_large_int:
-        return abs(int(cast(int, param)) - Fraction(float(target_value)))
+        return abs(
+            int(
+                cast(
+                    int,
+                    param,
+                ),
+            ) - Fraction(float(target_value)),
+        )
     else:
-        return abs(float(cast(float, param)) - target_value)
+        return abs(
+            float(
+                cast(
+                    float,
+                    param,
+                ),
+            ) - target_value,
+        )
 
 
 def ensure_close_to(

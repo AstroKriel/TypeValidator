@@ -72,7 +72,12 @@ def ensure_char(
         param=param,
         param_name=param_name,
     )
-    num_chars = len(cast(str, param))
+    num_chars = len(
+        cast(
+            str,
+            param,
+        ),
+    )
     if num_chars != 1:
         raise ValueError(f"`{param_name}` must be a single character; got {num_chars} characters.")
 

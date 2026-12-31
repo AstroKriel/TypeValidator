@@ -100,8 +100,10 @@ def ensure_nested_sequence(
     param_name: str = "<param>",
     outer_length: int | None = None,
     inner_length: int | None = None,
-    valid_outer_types: type | tuple[type, ...] | list[type] = runtime_types.RuntimeTypes.Sequences.SequenceLike,
-    valid_inner_types: type | tuple[type, ...] | list[type] = runtime_types.RuntimeTypes.Sequences.SequenceLike,
+    valid_outer_types: type | tuple[type, ...]
+    | list[type] = runtime_types.RuntimeTypes.Sequences.SequenceLike,
+    valid_inner_types: type | tuple[type, ...]
+    | list[type] = runtime_types.RuntimeTypes.Sequences.SequenceLike,
     valid_elem_types: type | tuple[type, ...] | list[type] | None = None,
     allow_none: bool = False,
 ) -> None:
@@ -115,7 +117,10 @@ def ensure_nested_sequence(
         valid_seq_types=valid_outer_types,
         valid_elem_types=valid_inner_types,
     )
-    for inner_index, inner_seq in enumerate(cast(Sequence[Any], param)):
+    for inner_index, inner_seq in enumerate(cast(
+            Sequence[Any],
+            param,
+    ), ):
         ensure_sequence(
             param=inner_seq,
             param_name=f"{param_name}[{inner_index}]",

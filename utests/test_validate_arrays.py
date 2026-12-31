@@ -161,7 +161,10 @@ class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
     ) -> None:
         with self.assertRaises(ValueError):
             validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.array([3, 1], dtype=numpy.uint8),
+                array=numpy.array(
+                    [3, 1],
+                    dtype=numpy.uint8,
+                ),
             )
 
     def test_rejects_a_non_1d_array(

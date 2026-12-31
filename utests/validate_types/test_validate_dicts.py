@@ -21,7 +21,10 @@ class TestEnsureDictHasKeys(unittest.TestCase):
         self,
     ) -> None:
         validate_types.ensure_dict_has_keys(
-            param={"a": 1, "b": 2},
+            param={
+                "a": 1,
+                "b": 2,
+            },
             required_keys={"a"},
         )
 

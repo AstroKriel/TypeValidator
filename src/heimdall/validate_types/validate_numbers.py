@@ -177,12 +177,22 @@ def ensure_in_bounds(
     )
     if isinstance(param, runtime_types.RuntimeTypes.Numerics.IntLike):
         ## stays an int, since a float cannot hold every int above 2^53
-        value = int(cast(int, param))
+        value = int(
+            cast(
+                int,
+                param,
+            ),
+        )
         lower_bound = _as_exact_bound(min_value)
         upper_bound = _as_exact_bound(max_value)
     else:
         ## as a Python float, since numpy would round the bounds to the precision of `param`
-        value = float(cast(float, param))
+        value = float(
+            cast(
+                float,
+                param,
+            ),
+        )
         lower_bound = min_value
         upper_bound = max_value
     if include_min:

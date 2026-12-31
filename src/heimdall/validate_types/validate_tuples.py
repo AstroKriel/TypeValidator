@@ -30,7 +30,12 @@ def as_tuple(
         param_name=param_name,
     )
     if isinstance(param, (tuple, list)):
-        return tuple(cast(tuple[Any, ...] | list[Any], param))
+        return tuple(
+            cast(
+                tuple[Any, ...] | list[Any],
+                param,
+            ),
+        )
     else:
         return (param, )
 
