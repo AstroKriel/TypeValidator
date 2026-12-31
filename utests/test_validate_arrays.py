@@ -60,25 +60,19 @@ class TestEnsureNonnegativeArray(unittest.TestCase):
     def test_accepts_zeros_and_positives(
         self,
     ) -> None:
-        validate_arrays.ensure_nonnegative_array(
-            array=numpy.array([0.0, 1.0, 2.0]),
-        )
+        validate_arrays.ensure_nonnegative_array(array=numpy.array([0.0, 1.0, 2.0]))
 
     def test_rejects_a_negative_value(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_nonnegative_array(
-                array=numpy.array([0.0, -1e-12, 2.0]),
-            )
+            validate_arrays.ensure_nonnegative_array(array=numpy.array([0.0, -1e-12, 2.0]))
 
     def test_rejects_nan(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_nonnegative_array(
-                array=numpy.array([0.0, numpy.nan, 2.0]),
-            )
+            validate_arrays.ensure_nonnegative_array(array=numpy.array([0.0, numpy.nan, 2.0]))
 
 
 class TestEnsureInBoundsArray(unittest.TestCase):
@@ -128,52 +122,37 @@ class TestEnsureStrictlyIncreasingArray(unittest.TestCase):
     def test_accepts_an_increasing_array(
         self,
     ) -> None:
-        validate_arrays.ensure_strictly_increasing_array(
-            array=numpy.array([0.0, 1e-12, 2.0]),
-        )
+        validate_arrays.ensure_strictly_increasing_array(array=numpy.array([0.0, 1e-12, 2.0]))
 
     def test_rejects_a_repeated_value(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.array([0.0, 1.0, 1.0]),
-            )
+            validate_arrays.ensure_strictly_increasing_array(array=numpy.array([0.0, 1.0, 1.0]))
 
     def test_rejects_a_decrease(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.array([0.0, 2.0, 1.0]),
-            )
+            validate_arrays.ensure_strictly_increasing_array(array=numpy.array([0.0, 2.0, 1.0]))
 
     def test_rejects_nan(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.array([0.0, numpy.nan, 1.0]),
-            )
+            validate_arrays.ensure_strictly_increasing_array(array=numpy.array([0.0, numpy.nan, 1.0]))
 
     def test_rejects_a_decrease_in_unsigned_ints(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.array(
-                    [3, 1],
-                    dtype=numpy.uint8,
-                ),
-            )
+            validate_arrays.ensure_strictly_increasing_array(array=numpy.array([3, 1], dtype=numpy.uint8))
 
     def test_rejects_a_non_1d_array(
         self,
     ) -> None:
         with self.assertRaises(ValueError):
-            validate_arrays.ensure_strictly_increasing_array(
-                array=numpy.ones((2, 2)),
-            )
+            validate_arrays.ensure_strictly_increasing_array(array=numpy.ones((2, 2)))
 
 
 class TestAs1dFloat64Array(unittest.TestCase):

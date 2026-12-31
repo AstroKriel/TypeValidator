@@ -34,9 +34,9 @@ class TestAddContext(unittest.TestCase):
     ) -> None:
         error = ValueError("`density` is zero in 1 cell.")
         for context in (
-                "cannot compute velocity.",
-                "cannot process the snapshot.",
-                "cannot build the time series.",
+            "cannot compute velocity.",
+            "cannot process the snapshot.",
+            "cannot build the time series.",
         ):
             error = ValueError(
                 layer_errors.add_context(

@@ -67,7 +67,7 @@ class TestEnsureNonemptySequenceOfEnumTypes(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             validate_enums.ensure_nonempty_sequence_of_enum_types(
-                param=Corners, # pyright: ignore[reportArgumentType]
+                param=Corners,  # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
 
@@ -76,12 +76,12 @@ class TestEnsureNonemptySequenceOfEnumTypes(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             validate_enums.ensure_nonempty_sequence_of_enum_types(
-                param=["Corners"], # pyright: ignore[reportArgumentType]
+                param=["Corners"],  # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
         with self.assertRaises(TypeError):
             validate_enums.ensure_nonempty_sequence_of_enum_types(
-                param=[Corners, "Sides"], # pyright: ignore[reportArgumentType]
+                param=[Corners, "Sides"],  # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
 
@@ -90,12 +90,12 @@ class TestEnsureNonemptySequenceOfEnumTypes(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             validate_enums.ensure_nonempty_sequence_of_enum_types(
-                param=[Corners, int], # pyright: ignore[reportArgumentType]
+                param=[Corners, int],  # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
         with self.assertRaises(TypeError):
             validate_enums.ensure_nonempty_sequence_of_enum_types(
-                param=(str,), # pyright: ignore[reportArgumentType]
+                param=(str, ),  # pyright: ignore[reportArgumentType]
                 param_name="valid_enums",
             )
 
@@ -196,12 +196,12 @@ class TestResolveMember(unittest.TestCase):
     ):
         with self.assertRaises(TypeError):
             validate_enums.resolve_member(
-                member=123, # pyright: ignore[reportArgumentType]
+                member=123,  # pyright: ignore[reportArgumentType]
                 valid_enums=Corners,
             )
         with self.assertRaises(TypeError):
             validate_enums.resolve_member(
-                member=None, # pyright: ignore[reportArgumentType]
+                member=None,  # pyright: ignore[reportArgumentType]
                 valid_enums=Corners,
             )
 
@@ -268,7 +268,7 @@ class TestEnsureValidMember(unittest.TestCase):
             )
         with self.assertRaises(TypeError):
             validate_enums.ensure_valid_member(
-                member=123, # pyright: ignore[reportArgumentType]
+                member=123,  # pyright: ignore[reportArgumentType]
                 valid_enums=Corners,
                 param_name="loc",
             )
@@ -314,13 +314,13 @@ class TestEnsureMemberIn(unittest.TestCase):
         with self.assertRaises(TypeError):
             validate_enums.ensure_member_in(
                 member="TopLeft",
-                valid_members=[Corners], # pyright: ignore[reportArgumentType]
+                valid_members=[Corners],  # pyright: ignore[reportArgumentType]
                 param_name="corner",
             )
         with self.assertRaises(TypeError):
             validate_enums.ensure_member_in(
                 member="TopLeft",
-                valid_members=["TopLeft"], # pyright: ignore[reportArgumentType]
+                valid_members=["TopLeft"],  # pyright: ignore[reportArgumentType]
                 param_name="corner",
             )
 

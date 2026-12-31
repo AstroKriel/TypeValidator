@@ -117,10 +117,7 @@ def ensure_nested_sequence(
         valid_seq_types=valid_outer_types,
         valid_elem_types=valid_inner_types,
     )
-    for inner_index, inner_seq in enumerate(cast(
-            Sequence[Any],
-            param,
-    ), ):
+    for inner_index, inner_seq in enumerate(cast(Sequence[Any], param)):
         ensure_sequence(
             param=inner_seq,
             param_name=f"{param_name}[{inner_index}]",
