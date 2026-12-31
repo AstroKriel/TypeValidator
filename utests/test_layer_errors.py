@@ -24,10 +24,7 @@ class TestAddContext(unittest.TestCase):
             context="cannot compute velocity.",
             caused_by=ValueError("`density` is zero in 1 cell."),
         )
-        self.assertEqual(
-            message,
-            "cannot compute velocity.\ncaused by: `density` is zero in 1 cell.",
-        )
+        self.assertEqual(message, "cannot compute velocity.\ncaused by: `density` is zero in 1 cell.")
 
     def test_each_level_adds_one_line_on_top(
         self,
@@ -61,10 +58,7 @@ class TestAddContext(unittest.TestCase):
             context="cannot read the file.",
             caused_by=ValueError("unexpected value\n  on line 2\n"),
         )
-        self.assertEqual(
-            message,
-            "cannot read the file.\ncaused by: unexpected value\n  on line 2",
-        )
+        self.assertEqual(message, "cannot read the file.\ncaused by: unexpected value\n  on line 2")
 
     def test_names_the_type_of_a_cause_without_a_message(
         self,
