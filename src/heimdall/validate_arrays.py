@@ -10,6 +10,7 @@ from typing import Any
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ## local
@@ -183,9 +184,7 @@ def ensure_shape(
         param_name="expected_shape",
     )
     if array.shape != expected_shape:
-        raise ValueError(
-            f"`{param_name}` must have shape {expected_shape}; got {array.shape}.",
-        )
+        raise ValueError(f"`{param_name}` must have shape {expected_shape}; got {array.shape}.")
 
 
 def ensure_same_shape(
@@ -228,9 +227,7 @@ def ensure_dims(
         require_positive=True,
     )
     if array.ndim != num_dims:
-        raise ValueError(
-            f"`{param_name}` must be {num_dims}-dimensional; got {array.ndim} dimensions.",
-        )
+        raise ValueError(f"`{param_name}` must be {num_dims}-dimensional; got {array.ndim} dimensions.")
 
 
 def ensure_1d(

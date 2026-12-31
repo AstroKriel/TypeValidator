@@ -154,7 +154,10 @@ class TestEnsureInBounds(unittest.TestCase):
     ) -> None:
         for value in (10**400, -(10**400)):
             for bound_type in (int, float, numpy.float64):
-                with self.subTest(is_positive=value > 0, bound_type=bound_type):
+                with self.subTest(
+                    is_positive=value > 0,
+                    bound_type=bound_type,
+                ):
                     with self.assertRaisesRegex(ValueError, "`port` must lie in"):
                         validate_types.ensure_in_bounds(
                             param=value,
@@ -179,7 +182,10 @@ class TestEnsureInBounds(unittest.TestCase):
         limit = 2**53
         for value_type in (int, numpy.int64):
             for bound_type in (int, float, numpy.float64):
-                with self.subTest(value_type=value_type, bound_type=bound_type):
+                with self.subTest(
+                    value_type=value_type,
+                    bound_type=bound_type,
+                ):
                     validate_types.ensure_in_bounds(
                         param=value_type(limit),
                         min_value=0,
