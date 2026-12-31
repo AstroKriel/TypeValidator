@@ -45,10 +45,7 @@ class TestErrors(unittest.TestCase):
         array[1, 0] = numpy.inf
         array[1, 2] = numpy.nan
         with self.assertRaises(ValueError) as assert_context:
-            validate_arrays.ensure_finite_array(
-                array,
-                param_name="density",
-            )
+            validate_arrays.ensure_finite_array(array, param_name="density")
         message = str(assert_context.exception)
         self.assertIn("`density`", message)
         self.assertIn("2 of 6", message)
@@ -172,10 +169,7 @@ class TestAs1dFloat64Array(unittest.TestCase):
         for array_like in ([1.0, None], [1.0 + 2.0j], ["1.5"], [True]):
             with self.subTest(array_like=array_like):
                 with self.assertRaises(TypeError):
-                    validate_arrays.as_1d_float64_array(
-                        array_like,
-                        check_finite=False,
-                    )
+                    validate_arrays.as_1d_float64_array(array_like, check_finite=False)
 
     def test_rejects_empty_and_non_1d_input(
         self,
@@ -188,10 +182,7 @@ class TestAs1dFloat64Array(unittest.TestCase):
     def test_non_finite_values_pass_only_when_not_checked(
         self,
     ) -> None:
-        validate_arrays.as_1d_float64_array(
-            [1.0, numpy.nan],
-            check_finite=False,
-        )
+        validate_arrays.as_1d_float64_array([1.0, numpy.nan], check_finite=False)
         with self.assertRaises(ValueError):
             validate_arrays.as_1d_float64_array([1.0, numpy.nan])
 

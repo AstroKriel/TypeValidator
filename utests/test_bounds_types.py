@@ -64,10 +64,7 @@ class TestIncreasingBounds(unittest.TestCase):
             lower=-1.0,
             upper=2.0,
         )
-        self.assertIsInstance(
-            increasing_bounds,
-            bounds_types.Bounds,
-        )
+        self.assertIsInstance(increasing_bounds, bounds_types.Bounds)
 
     def test_accepts_equal_lower_and_upper(
         self,
@@ -76,10 +73,7 @@ class TestIncreasingBounds(unittest.TestCase):
             lower=1.0,
             upper=1.0,
         )
-        self.assertEqual(
-            increasing_bounds.lower,
-            increasing_bounds.upper,
-        )
+        self.assertEqual(increasing_bounds.lower, increasing_bounds.upper)
 
     def test_rejects_lower_above_upper(
         self,
@@ -109,10 +103,7 @@ class TestStrictlyIncreasingBounds(unittest.TestCase):
             lower=-1.0,
             upper=2.0,
         )
-        self.assertIsInstance(
-            strictly_increasing_bounds,
-            bounds_types.IncreasingBounds,
-        )
+        self.assertIsInstance(strictly_increasing_bounds, bounds_types.IncreasingBounds)
 
     def test_rejects_equal_lower_and_upper(
         self,

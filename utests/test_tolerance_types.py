@@ -67,10 +67,7 @@ class TestEnsureCloseTo(unittest.TestCase):
                 target_value=1.0,
                 param_name="total_probability",
             )
-        self.assertIn(
-            "total_probability",
-            str(assert_context.exception),
-        )
+        self.assertIn("total_probability", str(assert_context.exception))
 
     def test_rejects_non_finite_target_value(
         self,

@@ -267,10 +267,7 @@ def as_1d_float64_array(
     is_real_number = array.dtype.kind in "iuf"
     if not is_real_number:
         raise TypeError(f"`{param_name}` must hold only ints or floats; got dtype `{array.dtype}`.")
-    array = array.astype(
-        numpy.float64,
-        copy=False,
-    )
+    array = array.astype(numpy.float64, copy=False)
     ensure_nonempty_array(
         array=array,
         param_name=param_name,
